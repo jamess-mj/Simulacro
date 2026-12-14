@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conecta Parques | Red Comunitaria de Espacios Recreativos</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Barra de navegación principal (Visibilidad del estado y consistencia) -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">🌿</span>
+        <div>
+          <h1 class="brand-title">Conecta Parques</h1>
+          <p class="brand-subtitle">Parques zonales, deporte y áreas verdes</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button type="button" class="nav-btn active" data-view="view-inicio" aria-current="page">
+          <span aria-hidden="true">🏠</span> Inicio
+        </button>
+        <button type="button" class="nav-btn" data-view="view-explorar">
+          <span aria-hidden="true">🧭</span> Explorar espacios
+        </button>
+        <button type="button" class="nav-btn" data-view="view-actividad">
+          <span aria-hidden="true">📅</span> Mi actividad
+          <span class="badge-counter" id="nav-conflict-badge" hidden aria-label="Alerta de conflicto">!</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="btn-toggle-notifications" class="icon-btn" aria-expanded="false" aria-controls="notifications-drawer" aria-label="Notificaciones">
+          <span aria-hidden="true">🔔</span>
+          <span class="notif-badge" id="notif-count">3</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Panel desplegable de notificaciones (Revelación progresiva) -->
+    <aside id="notifications-drawer" class="notifications-drawer" hidden aria-label="Centro de notificaciones">
+      <div class="drawer-header">
+        <h2>Notificaciones locales</h2>
+        <button type="button" id="btn-mark-all-read" class="btn-link">Marcar leídas</button>
+      </div>
+      <ul id="notifications-list" class="notifications-list"></ul>
+    </aside>
+  </header>
+
+  <!-- Banner de estado del sistema / Feedback inmediato -->
+  <div id="system-toast" class="system-toast" role="status" aria-live="polite" hidden></div>
+
+  <main id="main-content" class="container main-container">
+
+    <!-- =====================================================================
+         INTERFAZ 1: INICIO (Segmento 1: Explorar novedades)
+         ===================================================================== -->
+    <section id="view-inicio" class="view-section active" aria-labelledby="heading-inicio">
+      <div class="section-header">
+        <div>
+          <h2 id="heading-inicio">Novedades de tu comunidad</h2>
+          <p class="section-desc">Actualizaciones en tiempo real, eventos vecinales y sugerencias personalizadas.</p>
+        </div>
+        <!-- Búsqueda por palabra clave -->
+        <div class="search-box">
+          <label for="search-news" class="sr-only">Buscar novedades o actividades</label>
+          <input type="search" id="search-news" placeholder="Buscar por palabra clave (ej. yoga, ciclovía, feria)..." autocomplete="off">
+          <button type="button" id="btn-clear-news" class="btn-clear" title="Limpiar búsqueda" hidden>✕</button>
+        </div>
+      </div>
+
+      <!-- Módulo de IA 1: Recomendaciones Inteligentes (Autonomía y control) -->
+      <article class="ai-card" aria-labelledby="ai-rec-title">
+        <div class="ai-card-header">
+          <div class="ai-title-group">
+            <span class="ai-badge" title="Motor de reglas basado en tus preferencias locales">✨ Simulación de IA</span>
+            <h3 id="ai-rec-title">Recomendaciones para ti</h3>
+          </div>
+          <div class="ai-controls-top">
+            <button type="button" id="btn-edit-prefs" class="btn btn-secondary btn-sm">⚙️ Preferencias</button>
+            <button type="button" id="btn-toggle-ai-rec" class="btn btn-outline btn-sm" aria-pressed="true">Desactivar IA</button>
+          </div>
+        </div>
+
+        <!-- Formulario colapsable de preferencias (Diseño inclusivo: considerar situación del usuario) -->
+        <form id="prefs-form" class="prefs-panel" hidden>
+          <p class="prefs-intro">Personaliza tus sugerencias según tu disponibilidad y estilo de actividad:</p>
+          <div class="prefs-grid">
+            <fieldset>
+              <legend>Intereses principales</legend>
+              <label><input type="checkbox" name="interest" value="Deporte" checked> Deporte y entrenamiento</label>
+              <label><input type="checkbox" name="interest" value="Naturaleza" checked> Naturaleza y caminatas</label>
+              <label><input type="checkbox" name="interest" value="Ciclismo" checked> Ciclismo y rutas</label>
+              <label><input type="checkbox" name="interest" value="Cultura"> Cultura y talleres</label>
+            </fieldset>
+            <fieldset>
+              <legend>Accesibilidad y entorno</legend>
+              <label><input type="checkbox" id="pref-free-only"> Solo actividades gratuitas</label>
+              <label><input type="checkbox" id="pref-accessible"> Priorizar rutas accesibles (sin desniveles)</label>
+              <label for="pref-zone">Zona preferida:
+                <select id="pref-zone">
+                  <option value="Todas">Todas las zonas</option>
+                  <option value="Norte">Zona Norte</option>
+                  <option value="Centro">Zona Centro</option>
+                  <option value="Sur">Zona Sur</option>
+                </select>
+              </label>
+            </fieldset>
+          </div>
+          <div class="prefs-actions">
+            <button type="submit" class="btn btn-primary btn-sm">Guardar preferencias</button>
+            <button type="button" id="btn-cancel-prefs" class="btn btn-outline btn-sm">Cancelar</button>
+          </div>
+        </form>
+
+        <div id="ai-rec-body">
+          <div id="ai-rec-list" class="cards-grid ai-grid"></div>
+        </div>
+
+        <div id="ai-rec-disabled-msg" class="empty-state" hidden>
+          <p>Las recomendaciones inteligentes están pausadas. Puedes reactivarlas cuando lo desees.</p>
+        </div>
+      </article>
+
+      <!-- Clasificación múltiple rápida para novedades -->
+      <div class="filter-pills" role="group" aria-label="Filtrar novedades por categoría">
+        <button type="button" class="pill active" data-news-cat="Todas">Todas</button>
+        <button type="button" class="pill" data-news-cat="Deporte">Deporte</button>
+        <button type="button" class="pill" data-news-cat="Ciclismo">Ciclismo</button>
+        <button type="button" class="pill" data-news-cat="Naturaleza">Naturaleza</button>
+        <button type="button" class="pill" data-news-cat="Aviso">Avisos de mantenimiento</button>
+      </div>
+
+      <!-- Feed de publicaciones breves -->
+      <div id="news-feed" class="cards-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- =====================================================================
+         INTERFAZ 2: EXPLORAR ESPACIOS (Segmento 2: Evaluación detallada)
+         ===================================================================== -->
+    <section id="view-explorar" class="view-section" hidden aria-labelledby="heading-explorar">
+      <div class="section-header">
+        <div>
+          <h2 id="heading-explorar">Explorar espacios recreativos</h2>
+          <p class="section-desc">Filtra por criterios clave, compara instalaciones o diseña un itinerario a tu medida.</p>
+        </div>
+        <button type="button" id="btn-open-itinerary-ai" class="btn btn-accent">
+          <span aria-hidden="true">✨</span> Planificar itinerario con IA
+        </button>
+      </div>
+
+      <!-- Módulo de IA 2: Generador de Itinerarios Recreativos -->
+      <article id="ai-itinerary-panel" class="ai-card" hidden aria-labelledby="ai-itin-title">
+        <div class="ai-card-header">
+          <div class="ai-title-group">
+            <span class="ai-badge">✨ Simulación de IA</span>
+            <h3 id="ai-itin-title">Generador de Itinerario Recreativo</h3>
+          </div>
+          <button type="button" id="btn-close-itinerary-ai" class="btn-clear" aria-label="Cerrar planificador">✕</button>
+        </div>
+
+        <form id="itinerary-form" class="itinerary-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="itin-zone">Ubicación / Zona</label>
+              <select id="itin-zone">
+                <option value="Todas">Cualquier zona</option>
+                <option value="Norte">Zona Norte</option>
+                <option value="Centro">Zona Centro</option>
+                <option value="Sur">Zona Sur</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="itin-budget">Presupuesto máximo (S/)</label>
+              <input type="number" id="itin-budget" min="0" max="200" step="5" value="20" required>
+            </div>
+            <div class="form-group">
+              <label for="itin-hours">Tiempo disponible (horas)</label>
+              <select id="itin-hours">
+                <option value="2">2 horas (Express)</option>
+                <option value="4" selected>4 horas (Media jornada)</option>
+                <option value="6">6 horas (Jornada completa)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Generar propuesta</button>
+            <button type="button" id="btn-regen-itinerary" class="btn btn-secondary" hidden>🔄 Regenerar alternativa</button>
+          </div>
+        </form>
+
+        <div id="itinerary-result" class="itinerary-result" hidden></div>
+      </article>
+
+      <!-- Barra de filtros múltiples (Arquitectura de información: Clasificación múltiple) -->
+      <div class="filters-bar" role="search" aria-label="Filtros de espacios recreativos">
+        <div class="filter-group">
+          <label for="filter-zone">Ubicación</label>
+          <select id="filter-zone">
+            <option value="Todas">Todas las zonas</option>
+            <option value="Norte">Zona Norte</option>
+            <option value="Centro">Zona Centro</option>
+            <option value="Sur">Zona Sur</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="filter-cost">Costo</label>
+          <select id="filter-cost">
+            <option value="Todos">Todos los costos</option>
+            <option value="Gratis">Ingreso gratuito</option>
+            <option value="Pago">Con tarifa / alquiler</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="filter-availability">Disponibilidad</label>
+          <select id="filter-availability">
+            <option value="Todas">Cualquier estado</option>
+            <option value="Disponible">Disponible ahora</option>
+            <option value="Aforo medio">Aforo moderado</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="filter-activity">Tipo de actividad</label>
+          <select id="filter-activity">
+            <option value="Todas">Todas las actividades</option>
+            <option value="Deporte">Deporte y canchas</option>
+            <option value="Ciclismo">Ciclovía</option>
+            <option value="Naturaleza">Áreas verdes / Picnic</option>
+            <option value="Cultura">Anfiteatro / Cultura</option>
+          </select>
+        </div>
+
+        <button type="button" id="btn-reset-filters" class="btn btn-outline btn-sm">Restablecer filtros</button>
+      </div>
+
+      <!-- Barra flotante / fija de comparación -->
+      <div id="compare-bar" class="compare-bar" hidden>
+        <p><strong id="compare-count">0</strong> de 3 espacios seleccionados para comparar</p>
+        <div class="compare-bar-actions">
+          <button type="button" id="btn-open-compare" class="btn btn-primary btn-sm">Comparar ahora</button>
+          <button type="button" id="btn-clear-compare" class="btn btn-outline btn-sm">Limpiar</button>
+        </div>
+      </div>
+
+      <!-- Panel comparativo (Revelación y comparación estructurada) -->
+      <section id="compare-panel" class="compare-panel" hidden aria-label="Tabla comparativa de espacios">
+        <div class="compare-header">
+          <h3>Comparativa lado a lado</h3>
+          <button type="button" id="btn-close-compare" class="btn btn-outline btn-sm">Cerrar comparativa</button>
+        </div>
+        <div class="table-responsive">
+          <table class="compare-table" id="compare-table"></table>
+        </div>
+      </section>
+
+      <!-- Listado de espacios -->
+      <div id="spaces-grid" class="cards-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- =====================================================================
+         INTERFAZ 3: MI ACTIVIDAD (Segmento 3: Gestión personal)
+         ===================================================================== -->
+    <section id="view-actividad" class="view-section" hidden aria-labelledby="heading-actividad">
+      <div class="section-header">
+        <div>
+          <h2 id="heading-actividad">Mi actividad recreativa</h2>
+          <p class="section-desc">Administra tus reservas activas, revisa tu historial y consulta tus rutas frecuentes.</p>
+        </div>
+        <button type="button" id="btn-new-booking-modal" class="btn btn-primary">+ Nueva reserva</button>
+      </div>
+
+      <!-- Módulo de IA 3: Detección inteligente de conflictos de horario -->
+      <article id="ai-conflict-card" class="ai-card ai-alert-card" hidden aria-live="assertive">
+        <div class="ai-card-header">
+          <div class="ai-title-group">
+            <span class="ai-badge ai-badge-warn">✨ Simulación de IA · Alerta Preventiva</span>
+            <h3>Posible conflicto de horarios detectado</h3>
+          </div>
+        </div>
+        <p id="conflict-summary" class="conflict-summary"></p>
+
+        <!-- Detalles expandibles del conflicto -->
+        <div id="conflict-details" class="conflict-details" hidden></div>
+
+        <div class="conflict-actions">
+          <button type="button" id="btn-toggle-conflict-details" class="btn btn-secondary btn-sm">🔍 Consultar detalles</button>
+          <button type="button" id="btn-resolve-conflict" class="btn btn-primary btn-sm">Ajustar horario (requiere confirmación)</button>
+          <button type="button" id="btn-ignore-conflict" class="btn btn-outline btn-sm">Ignorar alerta</button>
+        </div>
+      </article>
+
+      <!-- Pestañas internas de Mi Actividad (Clasificación múltiple) -->
+      <div class="sub-tabs" role="tablist" aria-label="Secciones de mi actividad">
+        <button type="button" role="tab" class="sub-tab active" aria-selected="true" data-subtab="tab-reservas">Reservas activas (<span id="count-reservas">0</span>)</button>
+        <button type="button" role="tab" class="sub-tab" aria-selected="false" data-subtab="tab-historial">Historial recreativo</button>
+        <button type="button" role="tab" class="sub-tab" aria-selected="false" data-subtab="tab-rutas">Rutas personales</button>
+      </div>
+
+      <!-- Sub-vista 3.1: Reservas activas -->
+      <div id="tab-reservas" class="subtab-panel active" role="tabpanel">
+        <div id="bookings-list" class="stack-list"></div>
+      </div>
+
+      <!-- Sub-vista 3.2: Historial -->
+      <div id="tab-historial" class="subtab-panel" role="tabpanel" hidden>
+        <div id="history-list" class="stack-list"></div>
+      </div>
+
+      <!-- Sub-vista 3.3: Rutas personales -->
+      <div id="tab-rutas" class="subtab-panel" role="tabpanel" hidden>
+        <div id="routes-list" class="cards-grid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal reutilizable para Detalles, Reservas y Confirmaciones (Prevención de errores) -->
+  <div id="app-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">Título</h3>
+        <button type="button" id="btn-close-modal" class="btn-clear" aria-label="Cerrar ventana">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p><strong>Conecta Parques</strong> · Plataforma vecinal para la vida activa y el cuidado de áreas verdes.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
